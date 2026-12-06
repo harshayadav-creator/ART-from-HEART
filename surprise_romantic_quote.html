@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090910">
+<title>A Little Surprise ✨</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#090910; --cream:#f7f0e7; --muted:#aaa1ad;
+  --gold:#ffd477; --pink:#ff6b9d; --glass:rgba(22,19,31,.72);
+}
+* { box-sizing:border-box }
+html,body { width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--cream) }
+body { font-family:Georgia,"Times New Roman",serif }
+button { font:inherit }
+#intro {
+  position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:24px;
+  background:radial-gradient(ellipse at 50% 42%,#292039 0%,#11101a 42%,#090910 78%);
+  transition:opacity 1s ease,visibility 1s ease,transform 1s ease;
+}
+#intro.gone { opacity:0;visibility:hidden;transform:scale(1.035);pointer-events:none }
+.eyebrow { color:var(--gold);font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;margin-bottom:24px }
+.reveal-line { max-width:760px;margin:5px 0;font-size:clamp(23px,4.8vw,43px);line-height:1.28;opacity:0;transform:translateY(14px);transition:opacity .9s ease,transform .9s ease }
+.reveal-line.soft { color:var(--muted);font-style:italic;font-size:clamp(16px,3vw,25px) }
+.show { opacity:1!important;transform:none!important }
+#count-wrap { min-height:158px;margin-top:23px;display:flex;flex-direction:column;justify-content:center;align-items:center;opacity:0;transition:opacity .5s ease }
+#count-label { color:var(--muted);font:11px system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase }
+#count { font-size:clamp(90px,20vw,150px);font-weight:bold;line-height:1.05;background:linear-gradient(130deg,var(--gold),var(--pink));background-clip:text;-webkit-background-clip:text;color:transparent }
+#count.tick { animation:tick .65s ease }
+@keyframes tick { 0%{transform:scale(1.35);opacity:.2} 100%{transform:scale(1);opacity:1} }
+#open {
+  border:0;border-radius:999px;padding:17px 30px;margin-top:10px;cursor:pointer;
+  color:#241522;background:linear-gradient(120deg,var(--gold),var(--pink));
+  font:700 15px system-ui,sans-serif;letter-spacing:.03em;opacity:0;pointer-events:none;
+  transform:translateY(12px) scale(.96);transition:opacity .5s,transform .5s,filter .2s;
+  box-shadow:0 10px 40px #ff6b9d30;
+}
+#open.show { opacity:1;pointer-events:auto;transform:none;animation:glow 2.2s infinite }
+#open:hover { filter:brightness(1.1) }
+#open:focus-visible,#zoom button:focus-visible { outline:2px solid white;outline-offset:4px }
+@keyframes glow { 50%{box-shadow:0 10px 48px #ffd47755} }
+#portrait,#confetti { position:fixed;inset:0;width:100%;height:100%;display:block }
+#portrait { z-index:1;opacity:0;transition:opacity 1.2s ease;touch-action:pan-y }
+#portrait.show { opacity:1 }
+#confetti { z-index:10;pointer-events:none }
+#caption { position:fixed;z-index:3;top:clamp(16px,4vh,34px);left:16px;right:16px;text-align:center;opacity:0;transition:opacity .8s;text-shadow:0 2px 18px #000 }
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&display=swap');
+
+#caption h2 {
+  margin:0;
+  font-family:'Bodoni Moda',Didot,'Bodoni MT',serif;
+  font-style:italic;
+  font-weight:500;
+  font-size:clamp(35px,6.2vw,58px);
+  line-height:1.16;
+  letter-spacing:.01em;
+  color:#c9183a;
+  text-shadow:0 2px 5px rgba(0,0,0,.62),0 0 18px rgba(201,24,58,.28);
+}
+#caption p { margin:7px 0 0;color:#c3b9c8;font-style:italic;font-size:clamp(14px,2.5vw,18px) }
+#hint { position:fixed;z-index:3;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;color:#aaa1ad;font:11px/1.5 system-ui,sans-serif;letter-spacing:.04em;opacity:0;transition:opacity .8s .8s;pointer-events:none }
+#zoom { position:fixed;z-index:4;right:16px;bottom:16px;display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #ffffff20;border-radius:999px;background:var(--glass);backdrop-filter:blur(12px);opacity:0;transition:opacity .8s .8s }
+#zoom.show { opacity:1 }
+#zoom span { padding:0 5px;color:#c9bfca;font:10px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase }
+#zoom button { width:38px;height:38px;border:1px solid #ffffff24;border-radius:50%;background:#ffffff0d;color:white;font:22px system-ui,sans-serif;cursor:pointer;touch-action:manipulation }
+#zoom button:disabled { opacity:.3;cursor:not-allowed }
+
+#pick-wrap { position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px;transition:opacity .6s ease }
+#pick-wrap.hidden { opacity:0;pointer-events:none;visibility:hidden }
+#pick-title { max-width:560px;font-size:clamp(22px,4.4vw,36px);line-height:1.3 }
+#pick-sub { color:var(--muted);font:italic clamp(14px,2.6vw,18px) Georgia,serif;max-width:480px }
+#pick-btn { border:0;border-radius:999px;padding:17px 30px;margin-top:8px;cursor:pointer;color:#241522;background:linear-gradient(120deg,var(--gold),var(--pink));font:700 15px system-ui,sans-serif;letter-spacing:.03em;box-shadow:0 10px 40px #ff6b9d30;transition:filter .2s }
+#pick-btn:hover { filter:brightness(1.1) }
+#pick-btn:focus-visible { outline:2px solid white;outline-offset:4px }
+#file { position:absolute;width:1px;height:1px;opacity:0;pointer-events:none }
+#change { width:auto!important;border-radius:999px!important;padding:0 14px;font:600 11px system-ui,sans-serif!important;letter-spacing:.1em;text-transform:uppercase }
+@media(max-width:560px) {
+  #hint { bottom:78px;width:88% }
+  #zoom { right:50%;transform:translateX(50%) }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important }
+}
+</style>
+</head>
+<body>
+<main id="intro" aria-label="A surprise is waiting">
+  <div id="pick-wrap">
+    <div class="eyebrow" style="margin-bottom:6px">Step 1</div>
+    <div id="pick-title">Choose the photo that will become the surprise</div>
+    <div id="pick-sub">It stays on this device. Nothing is uploaded anywhere.</div>
+    <button id="pick-btn" type="button">Select a photo 📷</button>
+    <input id="file" type="file" accept="image/*" tabindex="-1" aria-label="Select a photo">
+  </div>
+  <div class="eyebrow" id="l0">A little something, just for you</div>
+  <div class="reveal-line" id="l1">Good things are worth a tiny wait.</div>
+  <div class="reveal-line soft" id="l2">Take a deep breath, smile a little…</div>
+  <div class="reveal-line soft" id="l3">because something special is almost here.</div>
+  <div id="count-wrap" aria-live="polite">
+    <div id="count-label">Your surprise opens in</div>
+    <div id="count">5</div>
+  </div>
+  <button id="open" type="button">Open your surprise ✨</button>
+</main>
+
+<canvas id="portrait" aria-label="An interactive portrait made from animated characters"></canvas>
+<section id="caption" aria-live="polite"><h2>The photo that has my heart!</h2></section>
+<div id="hint"></div>
+<div id="zoom" aria-label="Portrait detail controls">
+  <button id="change" type="button" aria-label="Choose a different photo">Photo</button><span>Reveal</span><button id="less" type="button" aria-label="Less detail">−</button>
+  <button id="more" type="button" aria-label="More detail">+</button><span id="level" style="min-width:42px;text-align:center"></span>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+/* ================= CUSTOMIZE HERE ================= */
+const LEVELS = [
+  {cell:16, photo:0},
+  {cell:13, photo:0},
+  {cell:10, photo:0},
+  {cell:8,  photo:0},
+  {cell:6,  photo:0},
+  {cell:5,  photo:0},
+  {cell:4,  photo:0},
+  {cell:3,  photo:0},
+  {cell:3,  photo:.45},
+  {cell:3,  photo:.8},
+  {cell:3,  photo:1}
+];
+const MAX_CELLS = 26000;   // caps how many characters are drawn, keeps it smooth
+let level = 0;
+let CELL = LEVELS[0].cell;                       // Smaller = sharper / more characters
+const COUNT_FROM = 5;
+const RADIUS = 82;
+const PUSH = 17;
+const SPRING = 0.075;
+const DAMPING = 0.84;
+const CONTRAST = 1.08;
+const INVERT = false;
+const RAMP = " .,:;irsXA253hMHGS#9B&@";
+const GLITCH = "01{}<>/\\\\|[]()#$%&*+=?!";
+/* ================================================== */
+
+const $ = id => document.getElementById(id);
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(resolve => setTimeout(resolve, reducedMotion ? 0 : ms));
+let opened = false, running = false, cells = [], cols = 0, rows = 0;
+let photoW = 0, photoH = 0, shownPhoto = 0;
+let dpr = 1, W = 0, H = 0, offsetX = 0, offsetY = 0, frameId = 0;
+const canvas = $("portrait"), ctx = canvas.getContext("2d");
+const image = new Image();
+const pointer = {x:-9999,y:-9999,vx:0,vy:0,active:false};
+const offscreen = document.createElement("canvas");
+const offctx = offscreen.getContext("2d",{willReadFrequently:true});
+
+function setupCanvas() {
+  W = innerWidth; H = innerHeight;
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  sizeConfetti();
+  if (image.complete && image.naturalWidth) buildPortrait();
+}
+let grayPhoto=null,grayKey="",atlas=null,glyphBox=0,loopOn=false;
+function buildGrayPhoto(w,h) {
+  const pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
+  const key=pw+"x"+ph+"|"+image.src;
+  if(key===grayKey) return;
+  grayKey=key;
+  const c=document.createElement("canvas");c.width=pw;c.height=ph;
+  const x=c.getContext("2d",{willReadFrequently:true});
+  x.drawImage(image,0,0,pw,ph);
+  const d=x.getImageData(0,0,pw,ph),a=d.data;
+  for(let i=0;i<a.length;i+=4){const g=(.2126*a[i]+.7152*a[i+1]+.0722*a[i+2])|0;a[i]=a[i+1]=a[i+2]=g}
+  x.putImageData(d,0,0);
+  grayPhoto=c;
+}
+function buildAtlas(fontPx) {
+  glyphBox=Math.ceil(fontPx*1.15*dpr);
+  const n=Math.max(RAMP.length,GLITCH.length);
+  atlas=document.createElement("canvas");
+  atlas.width=glyphBox*n;atlas.height=glyphBox*2;
+  const g=atlas.getContext("2d");
+  g.textAlign="center";g.textBaseline="middle";
+  g.font=`${fontPx*dpr}px "Courier New",monospace`;
+  for(let i=0;i<RAMP.length;i++) {
+    const v=Math.round(255*(.22+(i/(RAMP.length-1))*.78));
+    g.fillStyle=`rgb(${v},${v},${v})`;
+    g.fillText(RAMP[i],i*glyphBox+glyphBox/2,glyphBox/2);
+  }
+  g.fillStyle="#fff";
+  for(let i=0;i<GLITCH.length;i++) g.fillText(GLITCH[i],i*glyphBox+glyphBox/2,glyphBox*1.5);
+}
+function buildPortrait() {
+  const margin = Math.max(24,Math.min(W,H)*.045);
+  const scale = Math.min((W-margin*2)/image.naturalWidth,(H-margin*2)/image.naturalHeight);
+  const drawW = image.naturalWidth*scale, drawH = image.naturalHeight*scale;
+  photoW = drawW; photoH = drawH;
+  offsetX = (W-drawW)/2;
+  offsetY = (H-drawH)/2 + Math.min(8,H*.012);
+  const eff = Math.max(CELL, Math.sqrt(drawW*drawH/MAX_CELLS));
+  cols = Math.max(1,Math.floor(drawW/eff));
+  rows = Math.max(1,Math.floor(drawH/eff));
+  offscreen.width=cols; offscreen.height=rows;
+  offctx.clearRect(0,0,cols,rows);
+  offctx.drawImage(image,0,0,cols,rows);
+  const pixels=offctx.getImageData(0,0,cols,rows).data;
+  const previous = cells;
+  cells=[];
+  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++) {
+    const i=(y*cols+x)*4;
+    let brightness=(.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2])/255;
+    brightness=Math.max(0,Math.min(1,(brightness-.5)*CONTRAST+.5));
+    if(INVERT) brightness=1-brightness;
+    const homeX=offsetX+(x+.5)*drawW/cols;
+    const homeY=offsetY+(y+.5)*drawH/rows;
+    const old=previous[y*cols+x];
+    cells.push({
+      hx:homeX,hy:homeY,x:old?old.x:homeX,y:old?old.y:homeY,
+      vx:0,vy:0,b:brightness,
+      i:Math.round(brightness*(RAMP.length-1)),heat:old?old.heat:0
+    });
+  }
+  buildAtlas(Math.max(5,(drawW/cols)*1.25));
+  buildGrayPhoto(drawW,drawH);
+  updateControls();
+}
+function updateControls() {
+  $("more").disabled=level>=LEVELS.length-1;
+  $("less").disabled=level<=0;
+  $("level").textContent=(level+1)+" / "+LEVELS.length;
+}
+function scatterPortrait() {
+  for(const c of cells) {
+    const angle=Math.random()*Math.PI*2;
+    const distance=180+Math.random()*Math.max(W,H)*.65;
+    c.x=c.hx+Math.cos(angle)*distance;
+    c.y=c.hy+Math.sin(angle)*distance;
+    c.vx=c.vy=0;c.heat=1;
+  }
+}
+function kick() {
+  if(loopOn) return;
+  loopOn=true;
+  frameId=requestAnimationFrame(drawPortrait);
+}
+function drawPortrait() {
+  loopOn=false;
+  if(!opened||!atlas) return;
+  ctx.fillStyle="#090910";ctx.fillRect(0,0,W,H);
+  const target=LEVELS[level].photo;
+  shownPhoto+=(target-shownPhoto)*.1;
+  let busy=Math.abs(target-shownPhoto)>.004;
+  if(shownPhoto>.004&&grayPhoto) {
+    ctx.globalAlpha=shownPhoto;
+    ctx.drawImage(grayPhoto,offsetX,offsetY,photoW,photoH);
+  }
+  ctx.globalAlpha=1-.82*Math.max(0,(shownPhoto-.8)/.2);
+  const radius2=RADIUS*RADIUS,box=glyphBox,half=box/dpr/2,size=box/dpr;
+  const pActive=pointer.active;
+  if(pActive&&performance.now()-pointer.t<350) busy=true;
+  for(const c of cells) {
+    if(c.i<1&&c.heat<.025) continue;
+    if(pActive) {
+      const dx=c.x-pointer.x,dy=c.y-pointer.y,d2=dx*dx+dy*dy;
+      if(d2<radius2) {
+        const distance=Math.sqrt(d2)||1,force=1-distance/RADIUS;
+        c.vx+=(dx/distance)*force*PUSH*.12+pointer.vx*force*.035;
+        c.vy+=(dy/distance)*force*PUSH*.12+pointer.vy*force*.035;
+        c.heat=Math.min(1,c.heat+force*.55);
+      }
+    }
+    c.vx+=(c.hx-c.x)*SPRING;c.vy+=(c.hy-c.y)*SPRING;
+    c.vx*=DAMPING;c.vy*=DAMPING;c.x+=c.vx;c.y+=c.vy;c.heat*=.945;
+    if(c.heat>.03||Math.abs(c.vx)>.03||Math.abs(c.vy)>.03||Math.abs(c.hx-c.x)>.1||Math.abs(c.hy-c.y)>.1) busy=true;
+    if(c.heat>.18&&Math.random()<.24) {
+      ctx.drawImage(atlas,((Math.random()*GLITCH.length)|0)*box,box,box,box,c.x-half,c.y-half,size,size);
+    } else if(c.i>0) {
+      ctx.drawImage(atlas,c.i*box,0,box,box,c.x-half,c.y-half,size,size);
+    }
+  }
+  ctx.globalAlpha=1;
+  pointer.vx*=.78;pointer.vy*=.78;
+  if(busy) kick();
+}
+function setPointer(x,y) {
+  pointer.vx=x-(pointer.active?pointer.x:x);
+  pointer.vy=y-(pointer.active?pointer.y:y);
+  pointer.x=x;pointer.y=y;pointer.active=true;pointer.t=performance.now();kick();
+}
+function clearPointer() {pointer.active=false;pointer.x=pointer.y=-9999}
+canvas.addEventListener("pointermove",e=>setPointer(e.clientX,e.clientY));
+canvas.addEventListener("pointerleave",clearPointer);
+canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")setPointer(e.clientX,e.clientY)});
+canvas.addEventListener("pointerup",clearPointer);
+canvas.addEventListener("pointercancel",clearPointer);
+
+let confetti=[],confettiFrame=0;
+const confettiCanvas=$("confetti"),confettiCtx=confettiCanvas.getContext("2d");
+const colors=["#ffd477","#ff6b9d","#68d8ee","#b99aff","#79e6bd","#fff"];
+function sizeConfetti(){confettiCanvas.width=Math.round(innerWidth*dpr);confettiCanvas.height=Math.round(innerHeight*dpr);confettiCtx.setTransform(dpr,0,0,dpr,0,0)}
+function burst(x=null) {
+  const origins=x===null?[[W*.5,H*.58,150],[W*.12,H*.9,75],[W*.88,H*.9,75]]:[[W*x,H*.38,90]];
+  for(const [ox,oy,count] of origins) for(let i=0;i<count;i++) {
+    const angle=-Math.PI/2+(Math.random()-.5)*(x===null?2.2:1.8);
+    const speed=5+Math.random()*10;
+    confetti.push({x:ox,y:oy,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+      w:4+Math.random()*6,h:3+Math.random()*5,rotation:Math.random()*6.28,
+      spin:(Math.random()-.5)*.3,color:colors[Math.random()*colors.length|0],age:0});
+  }
+  if(!confettiFrame) confettiFrame=requestAnimationFrame(drawConfetti);
+}
+function drawConfetti() {
+  confettiCtx.clearRect(0,0,W,H);
+  for(const p of confetti) {
+    p.vy+=.22;p.vx*=.994;p.vy*=.994;p.x+=p.vx;p.y+=p.vy;p.rotation+=p.spin;p.age++;
+    confettiCtx.save();confettiCtx.translate(p.x,p.y);confettiCtx.rotate(p.rotation);
+    confettiCtx.globalAlpha=Math.max(0,1-Math.max(0,p.age-100)/65);
+    confettiCtx.fillStyle=p.color;confettiCtx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    confettiCtx.restore();
+  }
+  confetti=confetti.filter(p=>p.age<165&&p.y<H+30);
+  if(confetti.length) confettiFrame=requestAnimationFrame(drawConfetti);
+  else {confettiFrame=0;confettiCtx.clearRect(0,0,W,H)}
+}
+async function playIntro() {
+  await wait(350);$("l0").classList.add("show");
+  await wait(850);$("l1").classList.add("show");
+  await wait(950);$("l2").classList.add("show");
+  await wait(950);$("l3").classList.add("show");
+  await wait(850);$("count-wrap").classList.add("show");
+  for(let n=COUNT_FROM;n>=1;n--) {
+    $("count").textContent=n;$("count").classList.remove("tick");
+    void $("count").offsetWidth;$("count").classList.add("tick");
+    await wait(850);
+  }
+  $("count-wrap").classList.remove("show");
+  $("l1").textContent="Ready when you are.";
+  await wait(350);$("open").classList.add("show");
+}
+async function openSurprise() {
+  if(opened) return;
+  if(!(image.complete&&image.naturalWidth)) return;
+  opened=true;
+  resetLevel();buildPortrait();
+  $("open").disabled=true;$("open").classList.remove("show");
+  $("intro").classList.add("gone");
+  canvas.classList.add("show");
+  scatterPortrait();
+  burst();
+  running=true;
+  kick();
+  await wait(700);burst(.28);
+  await wait(700);
+  $("caption").classList.add("show");$("hint").classList.add("show");$("zoom").classList.add("show");
+  await wait(700);burst(.72);
+}
+function setLevel(n) {
+  n=Math.max(0,Math.min(LEVELS.length-1,n));
+  if(n===level) return;
+  const cellChanged=LEVELS[n].cell!==CELL;
+  level=n;CELL=LEVELS[n].cell;
+  if(cellChanged) buildPortrait(); else updateControls();
+  kick();
+  for(const c of cells) c.heat=Math.max(c.heat,.5);
+}
+function resetLevel() {
+  level=0;CELL=LEVELS[0].cell;shownPhoto=0;
+}
+$("open").addEventListener("click",openSurprise);
+$("more").addEventListener("click",()=>setLevel(level+1));
+$("less").addEventListener("click",()=>setLevel(level-1));
+addEventListener("keydown",e=>{
+  if(e.key==="+"||e.key==="="||e.key==="ArrowRight")setLevel(level+1);
+  if(e.key==="-"||e.key==="_"||e.key==="ArrowLeft")setLevel(level-1);
+  if(e.key==="Enter"&& !opened && $("open").classList.contains("show"))openSurprise();
+});
+let resizeTimer;
+addEventListener("resize",()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{setupCanvas();if(opened){buildPortrait();kick()}},100);
+});
+image.onload=()=>{resetLevel();setupCanvas();if(opened){buildPortrait();scatterPortrait();kick()}};
+let started=false,currentUrl=null;
+image.onerror=()=>{
+  if(!started){$("pick-wrap").classList.remove("hidden");$("pick-sub").textContent="That file couldn't be opened. Please try a different photo."}
+  else alert("That photo couldn't be opened. Please try a different one.");
+};
+$("pick-btn").addEventListener("click",()=>$("file").click());
+$("change").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  if(f.type&&!f.type.startsWith("image/")){$("pick-sub").textContent="Please choose an image file.";e.target.value="";return}
+  if(currentUrl)URL.revokeObjectURL(currentUrl);
+  currentUrl=URL.createObjectURL(f);
+  image.src=currentUrl;
+  e.target.value="";
+  if(!started){started=true;$("pick-wrap").classList.add("hidden");playIntro()}
+});
+$("hint").textContent=matchMedia("(pointer:coarse)").matches
+  ?"Tap + to slowly reveal the photo · drag across it to play with the characters"
+  :"Keep clicking + to slowly reveal the photo · move your cursor across it to play";
+setupCanvas();
+</script>
+</body>
+</html>
